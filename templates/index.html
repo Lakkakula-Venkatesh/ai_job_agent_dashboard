@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI Job Agent Dashboard</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-gradient: radial-gradient(circle at 50% 0%, #1e1b4b 0%, #090d16 100%);
+            --panel-bg: rgba(17, 24, 39, 0.7);
+            --panel-border: rgba(255, 255, 255, 0.08);
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --accent-primary: #6366f1;
+            --accent-primary-hover: #4f46e5;
+            --accent-secondary: #06b6d4;
+            --success: #10b981;
+            --error: #ef4444;
+            --warning: #f59e0b;
+        }
+
+        body {
+            font-family: 'Outfit', system-ui, -apple-system, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: var(--bg-gradient);
+            color: var(--text-primary);
+            min-height: 100vh;
+        }
+
+        header {
+            padding: 40px 24px 20px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin: 0 0 10px 0;
+            background: linear-gradient(135deg, #a5b4fc 0%, #6366f1 50%, #06b6d4 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.025em;
+        }
+
+        header p {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            max-width: 600px;
+            margin: 0 auto;
+            font-weight: 400;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 32px 24px;
+            display: grid;
+            gap: 24px;
+            grid-template-columns: 1fr;
+        }
+
+        @media (min-width: 1024px) {
+            .container {
+                grid-template-columns: 320px 1fr;
+            }
+            .sidebar {
+                grid-column: 1;
+            }
+            .main-content {
+                grid-column: 2;
+                display: grid;
+                gap: 24px;
+            }
+        }
+
+        .card {
+            background: var(--panel-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--panel-border);
+            border-radius: 20px;
+            padding: 24px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .card:hover {
+            border-color: rgba(99, 102, 241, 0.2);
+            box-shadow: 0 20px 40px rgba(99, 102, 241, 0.05);
+        }
+
+        .card h2 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-top: 0;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #f1f5f9;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            padding-bottom: 12px;
+        }
+
+        /* Buttons and controls */
+        .btn-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-family: inherit;
+            font-weight: 600;
+            font-size: 0.95rem;
+            padding: 14px 20px;
+            border-radius: 12px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+            color: white;
+            box-shadow: 0 4px 14px rgba(99, 102, 241, 0.3);
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #4f46e5 0%, #3730a3 100%);
+            box-shadow: 0 6px 20px rgba(99, 102, 241, 0.4);
+            transform: translateY(-1px);
+        }
+
+        .btn-danger {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--error);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+        }
+
+        .btn-danger:hover {
+            background: rgba(239, 68, 68, 0.2);
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.1);
+        }
+
+        /* Status & badges */
+        .status-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .status-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.02);
+            padding: 12px 16px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.02);
+        }
+
+        .status-label {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .badge-idle {
+            background: rgba(148, 163, 184, 0.1);
+            color: #cbd5e1;
+            border: 1px solid rgba(148, 163, 184, 0.2);
+        }
+
+        .badge-running {
+            background: rgba(99, 102, 241, 0.15);
+            color: #a5b4fc;
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            animation: pulse-border 2s infinite ease-in-out;
+        }
+
+        .badge-error {
+            background: rgba(239, 68, 68, 0.15);
+            color: #fca5a5;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        @keyframes pulse-border {
+            0%, 100% { border-color: rgba(99, 102, 241, 0.3); box-shadow: 0 0 0 rgba(99, 102, 241, 0); }
+            50% { border-color: rgba(99, 102, 241, 0.8); box-shadow: 0 0 8px rgba(99, 102, 241, 0.3); }
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .status-dot-idle { background: #94a3b8; }
+        .status-dot-running {
+            background: #6366f1;
+            animation: pulse-dot 1.5s infinite ease-in-out;
+        }
+        .status-dot-error { background: #ef4444; }
+
+        @keyframes pulse-dot {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.3); opacity: 0.5; }
+        }
+
+        /* Metrics grid */
+        .metrics-grid {
+            display: grid;
+            gap: 16px;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+        }
+
+        .metric-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            border-radius: 16px;
+            padding: 20px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.2s ease;
+        }
+
+        .metric-card:hover {
+            background: rgba(255, 255, 255, 0.04);
+            border-color: rgba(255, 255, 255, 0.08);
+            transform: translateY(-2px);
+        }
+
+        .metric-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: var(--accent-primary);
+            opacity: 0.5;
+        }
+
+        .metric-card.blue::before { background: var(--accent-primary); }
+        .metric-card.cyan::before { background: var(--accent-secondary); }
+        .metric-card.purple::before { background: #a855f7; }
+        .metric-card.emerald::before { background: var(--success); }
+        .metric-card.orange::before { background: var(--warning); }
+
+        .metric-icon {
+            font-size: 1.5rem;
+            margin-bottom: 8px;
+            display: inline-block;
+        }
+
+        .metric-value {
+            font-size: 1.75rem;
+            font-weight: 700;
+            margin: 4px 0;
+            color: #f8fafc;
+        }
+
+        .metric-label {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        /* Tables styling */
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.95rem;
+        }
+
+        th {
+            background: rgba(255, 255, 255, 0.02);
+            color: var(--text-primary);
+            font-weight: 600;
+            padding: 14px 18px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        td {
+            padding: 14px 18px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+            color: #cbd5e1;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover td {
+            background: rgba(255, 255, 255, 0.01);
+            color: white;
+        }
+
+        /* Terminal styling for Activity Log */
+        .terminal {
+            background: #020617;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: inset 0 2px 8px rgba(0,0,0,0.8);
+        }
+
+        .terminal-header {
+            background: #0f172a;
+            padding: 10px 16px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .terminal-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+        .terminal-dot.red { background: #ef4444; }
+        .terminal-dot.yellow { background: #f59e0b; }
+        .terminal-dot.green { background: #10b981; }
+
+        .terminal-title {
+            color: var(--text-secondary);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            margin-left: 10px;
+        }
+
+        pre {
+            margin: 0;
+            padding: 18px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            line-height: 1.6;
+            color: #38bdf8;
+            max-height: 320px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+
+        /* Custom Scrollbars */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.1);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+    </style>
+</head>
+<body>
+<header>
+    <h1>AI Job Agent Dashboard</h1>
+    <p>Monitor live workflow stages, execution history, and performance metrics for your automated job search agent.</p>
+</header>
+<div class="container">
+    <div class="sidebar">
+        <!-- Control Center -->
+        <div class="card" style="margin-bottom: 24px;">
+            <h2>Control Panel</h2>
+            <div class="btn-group">
+                <form method="post" action="/run">
+                    <button class="btn btn-primary" type="submit">
+                        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                        Run Job Agent
+                    </button>
+                </form>
+                <form method="post" action="/clear_history">
+                    <button class="btn btn-danger" type="submit">
+                        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
+                        Clear History
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Status Dashboard -->
+        <div class="card">
+            <h2>System Status</h2>
+            <div class="status-wrapper">
+                <div class="status-item">
+                    <span class="status-label">Current Stage</span>
+                    <span id="current-stage-badge" class="badge">
+                        <span id="stage-dot" class="status-dot"></span>
+                        <span id="current-stage-text">...</span>
+                    </span>
+                </div>
+                <div class="status-item">
+                    <span class="status-label">Last Updated</span>
+                    <span id="last-run" style="font-size: 0.85rem; font-weight: 500; color: #e2e8f0;">...</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <!-- Live Metrics -->
+        <div class="card">
+            <h2>Live Metrics</h2>
+            <div class="metrics-grid">
+                <div class="metric-card blue">
+                    <span class="metric-icon">🔍</span>
+                    <div class="metric-value" id="search-pass-count">0</div>
+                    <div class="metric-label">Search Passes</div>
+                </div>
+                <div class="metric-card cyan">
+                    <span class="metric-icon">💼</span>
+                    <div class="metric-value" id="jobs-found-count">0</div>
+                    <div class="metric-label">Discovered</div>
+                </div>
+                <div class="metric-card purple">
+                    <span class="metric-icon">⚖️</span>
+                    <div class="metric-value" id="evaluated-count">0</div>
+                    <div class="metric-label">Evaluated</div>
+                </div>
+                <div class="metric-card emerald">
+                    <span class="metric-icon">🎯</span>
+                    <div class="metric-value" id="high-fit-count">0</div>
+                    <div class="metric-label">High Match</div>
+                </div>
+                <div class="metric-card orange">
+                    <span class="metric-icon">🔔</span>
+                    <div class="metric-value" id="notifications-count">0</div>
+                    <div class="metric-label">Notified</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stage Timeline -->
+        <div class="card">
+            <h2>Active Stage History</h2>
+            <div class="table-responsive">
+                <table id="stage-history-table">
+                    <thead>
+                        <tr>
+                            <th>Stage</th>
+                            <th>Started At</th>
+                            <th>Ended At</th>
+                            <th>Duration</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td colspan="4" style="text-align: center; color: var(--text-secondary);">No history recorded yet.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Recent Runs -->
+        <div class="card">
+            <h2>Recent Execution Runs</h2>
+            <div class="table-responsive">
+                <table id="run-history-table">
+                    <thead>
+                        <tr>
+                            <th>Started At</th>
+                            <th>Completed At</th>
+                            <th>Discovered</th>
+                            <th>High Fit</th>
+                            <th>Notified</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td colspan="5" style="text-align: center; color: var(--text-secondary);">No runs recorded yet.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Live Activity Logs -->
+        <div class="card">
+            <h2>Live Console Output</h2>
+            <div class="terminal">
+                <div class="terminal-header">
+                    <span class="terminal-dot red"></span>
+                    <span class="terminal-dot yellow"></span>
+                    <span class="terminal-dot green"></span>
+                    <span class="terminal-title">ai-job-agent.log</span>
+                </div>
+                <pre id="activity-log">Waiting for agent to start...</pre>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function formatTime(isoString) {
+    if (!isoString) return '—';
+    try {
+        const d = new Date(isoString);
+        if (isNaN(d.getTime())) return isoString;
+        return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }) + ' ' + d.toLocaleDateString([], { month: 'short', day: 'numeric' });
+    } catch (_) {
+        return isoString;
+    }
+}
+
+function formatDuration(seconds) {
+    if (seconds === null || seconds === undefined || isNaN(seconds)) return '—';
+    if (seconds < 60) return seconds.toFixed(1) + 's';
+    const m = Math.floor(seconds / 60);
+    const s = Math.floor(seconds % 60);
+    return `${m}m ${s}s`;
+}
+
+function updateBadge(stage) {
+    const badge = document.querySelector('#current-stage-badge');
+    const text = document.querySelector('#current-stage-text');
+    const dot = document.querySelector('#stage-dot');
+    
+    // reset classes
+    badge.className = 'badge';
+    dot.className = 'status-dot';
+    
+    text.textContent = stage;
+    
+    if (stage === 'idle') {
+        badge.classList.add('badge-idle');
+        dot.classList.add('status-dot-idle');
+    } else if (stage === 'error') {
+        badge.classList.add('badge-error');
+        dot.classList.add('status-dot-error');
+    } else {
+        badge.classList.add('badge-running');
+        dot.classList.add('status-dot-running');
+    }
+}
+
+async function fetchState() {
+    try {
+        const resp = await fetch('/api/state');
+        if (!resp.ok) return;
+        const state = await resp.json();
+        
+        updateBadge(state.current_stage);
+        
+        document.querySelector('#last-run').textContent = formatTime(state.last_run) || 'Never';
+        document.querySelector('#search-pass-count').textContent = state.metrics.searches || 0;
+        document.querySelector('#jobs-found-count').textContent = state.metrics.jobs_found || 0;
+        document.querySelector('#evaluated-count').textContent = state.metrics.evaluated || 0;
+        document.querySelector('#high-fit-count').textContent = state.metrics.high_fit || 0;
+        document.querySelector('#notifications-count').textContent = state.metrics.notifications || 0;
+        
+        // Logs
+        const logPre = document.querySelector('#activity-log');
+        if (state.messages && state.messages.length > 0) {
+            logPre.textContent = state.messages.join('\n');
+            logPre.scrollTop = logPre.scrollHeight;
+        } else {
+            logPre.textContent = 'System ready. Click "Run Job Agent" to begin sourcing jobs.';
+        }
+
+        // Stage history table
+        const stageTbody = document.querySelector('#stage-history-table tbody');
+        if (stageTbody) {
+            if (state.stage_history && state.stage_history.length > 0) {
+                stageTbody.innerHTML = '';
+                // Show latest 10 stages
+                state.stage_history.slice().reverse().slice(0, 10).forEach(stage => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td style="font-weight:600; color:#e2e8f0;"><span class="status-dot status-dot-${stage.stage === 'idle' ? 'idle' : stage.stage === 'error' ? 'error' : 'running'}" style="margin-right:8px; width:6px; height:6px;"></span>${stage.stage}</td>
+                        <td>${formatTime(stage.start_at)}</td>
+                        <td>${stage.end_at ? formatTime(stage.end_at) : '<span style="color:#818cf8; font-style:italic;">In progress</span>'}</td>
+                        <td>${formatDuration(stage.duration_seconds)}</td>
+                    `;
+                    stageTbody.appendChild(row);
+                });
+            } else {
+                stageTbody.innerHTML = `<tr><td colspan="4" style="text-align: center; color: var(--text-secondary);">No history recorded yet.</td></tr>`;
+            }
+        }
+    } catch (err) {
+        console.error('Failed to refresh state', err);
+    }
+}
+
+async function fetchHistory() {
+    try {
+        const resp = await fetch('/api/history');
+        if (!resp.ok) return;
+        const history = await resp.json();
+        
+        const historyTbody = document.querySelector('#run-history-table tbody');
+        if (historyTbody) {
+            if (history && history.length > 0) {
+                historyTbody.innerHTML = '';
+                // Show latest 8 runs
+                history.slice().reverse().slice(0, 8).forEach(run => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${formatTime(run.started_at)}</td>
+                        <td>${formatTime(run.completed_at)}</td>
+                        <td style="font-weight: 500; color: #38bdf8;">${run.jobs_found}</td>
+                        <td style="font-weight: 500; color: #34d399;">${run.high_fit}</td>
+                        <td style="font-weight: 500; color: #fbbf24;">${run.notifications}</td>
+                    `;
+                    historyTbody.appendChild(row);
+                });
+            } else {
+                historyTbody.innerHTML = `<tr><td colspan="5" style="text-align: center; color: var(--text-secondary);">No runs recorded yet.</td></tr>`;
+            }
+        }
+    } catch (err) {
+        console.error('Failed to refresh history', err);
+    }
+}
+
+function init() {
+    fetchState();
+    fetchHistory();
+    setInterval(fetchState, 3000);
+    setInterval(fetchHistory, 6000);
+}
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
